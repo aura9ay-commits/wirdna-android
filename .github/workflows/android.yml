@@ -45,6 +45,9 @@ jobs:
           [ -z "$KP" ] && KP="$SP"; [ -z "$KA" ] && KA="wirdna"
           echo "::add-mask::$SP"; echo "::add-mask::$KP"
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "Key file size: $(stat -c%s "$RUNNER_TEMP/upload.jks") bytes (expected 4280)"
+          echo "Key file sha256 starts with: $(sha256sum "$RUNNER_TEMP/upload.jks" | cut -c1-12)"
+          echo "Password length: ${#SP} (expected 20)"
           if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$SP" >/dev/null 2>&1; then
             echo "::error::KEYSTORE_PASSWORD does not open the key. Re-check the secret value."; exit 1
           fi
