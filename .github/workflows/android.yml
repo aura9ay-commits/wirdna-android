@@ -32,22 +32,34 @@ jobs:
       - name: Prepare signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          RAW_STORE_PW: ${{ secrets.KEYSTORE_PASSWORD }}
+          RAW_KEY_PW: ${{ secrets.KEY_PASSWORD }}
+          RAW_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No signing key secrets. The app will be built unsigned."
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No signing key secrets. The app will be built unsigned."; exit 0
           fi
+          # ننضّف القيم لو اتنسخ معاها اسمها أو مسافات أو سطر جديد
+          clean() { v="$1"; v="${v##*=}"; printf '%s' "$v" | tr -d '[:space:]'; }
+          SP=$(clean "$RAW_STORE_PW"); KP=$(clean "$RAW_KEY_PW"); KA=$(clean "$RAW_ALIAS")
+          [ -z "$KP" ] && KP="$SP"; [ -z "$KA" ] && KA="wirdna"
+          echo "::add-mask::$SP"; echo "::add-mask::$KP"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$SP" >/dev/null 2>&1; then
+            echo "::error::KEYSTORE_PASSWORD does not open the key. Re-check the secret value."; exit 1
+          fi
+          {
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_PASSWORD=$SP"
+            echo "KEY_PASSWORD=$KP"
+            echo "KEY_ALIAS=$KA"
+          } >> "$GITHUB_ENV"
 
       - name: Build AAB (for Google Play) and APK (for testing)
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: 1.0.${{ github.run_number }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           # بنعيد المحاولة لو سيرفر المكتبات قال "طلبات كتير" (429)
