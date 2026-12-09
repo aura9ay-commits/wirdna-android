@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Install
         run: npm ci
 
@@ -48,7 +50,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+          # بنعيد المحاولة لو سيرفر المكتبات قال "طلبات كتير" (429)
+          for i in 1 2 3; do
+            ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace && exit 0
+            echo "Build attempt $i failed, retrying in 60s..."; sleep 60
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
