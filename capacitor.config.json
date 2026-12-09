@@ -1,0 +1,9 @@
+{
+  "appId": "com.wirdna.app",
+  "appName": "وِرْدُنَا",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f5f8f6" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_wirdna", "iconColor": "#2a7a69" }
+  }
+}
