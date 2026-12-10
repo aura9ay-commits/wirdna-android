@@ -3,4 +3,4 @@ node_modules/
 *.keystore
 secrets.txt
 keystore-base64.txt
-prepare.py
+
