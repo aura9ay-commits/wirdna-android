@@ -26,3 +26,7 @@ The owner is not a developer. Explain in simple Egyptian Arabic, one step at a t
 4. Zip `wirdi-app/` for the owner to upload to Cloudflare.
 
 Never commit keystores or passwords. The workspace network cannot reach Google Maven, so Android builds only run on GitHub Actions.
+
+## Language & celebrations
+- English mode: `LANG` (localStorage `wirdi.lang`), toggle button `#langBtn`. Translation is a runtime DOM translator: dictionary `EN_D` (Arabic UI fragment → English) inside index.html, applied by `T()` and a MutationObserver. Quran text, adhkar, hadith (`.qt,.page,.tspage,.dk p,.hd,#hadT,.hlist p,.nt`) stay Arabic. When adding a new Arabic UI string, add its English to `EN_D`. `AR()` returns Latin digits in English; `LOC()`/`HLOC()` give date locales.
+- `celebrate(title,sub,{icon,big,stars})` shows confetti + chime + vibration: wird finished (streak milestones, khatma = big), prayer logged, adhkar set completed, tasmee ≥70%.
